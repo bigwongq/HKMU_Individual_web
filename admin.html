@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Art Showcase — Admin</title>
+  <link rel="icon" type="image/jpeg" href="photo/a.jpg" />
+  <style>
+    :root {
+      --bg: #0f1116;
+      --panel: #1b1e24;
+      --border: #2a2f38;
+      --text: #e8eaee;
+      --muted: #a4a9b3;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, Arial;
+      background: url('photo/ew.jpg') center/cover no-repeat fixed;
+      color: var(--text);
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(27, 30, 36, .6);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .brand {
+      font-weight: 700;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .wrap {
+      width: min(1080px, 92vw);
+      margin: 24px auto;
+    }
+
+    .panel {
+      background: rgba(22, 24, 30, 0.42);
+      border: 1px solid rgba(255, 245, 235, 0.18);
+      border-radius: 16px;
+      padding: 22px;
+      backdrop-filter: blur(2px);
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .title {
+      font-size: clamp(22px, 4vw, 34px);
+      color: #ffffff;
+    }
+
+    .meta {
+      color: rgba(255, 235, 210, 0.8);
+      font-size: 14px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .nav-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+
+
+
+    .nav-music {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #222 url('photo/manbo.jpg') center/cover no-repeat;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      animation: spin 3s linear infinite;
+      animation-play-state: paused;
+    }
+
+    @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .nav-music.playing {
+      animation-play-state: running;
+    }
+
+    .spacer {
+      margin-left: auto;
+    }
+
+    .btn {
+      background: rgba(40, 46, 58, 0.8);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn:hover {
+      background: rgba(52, 58, 72, 0.9);
+    }
+
+    .section-title {
+      font-weight: 600;
+    }
+
+    .list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .item {
+      display: grid;
+      gap: 8px;
+      border: 1px solid rgba(255, 245, 235, 0.18);
+      border-radius: 12px;
+      padding: 12px;
+      background: rgba(22, 24, 30, 0.42);
+      backdrop-filter: blur(2px);
+    }
+
+    .item .row {
+      justify-content: space-between;
+    }
+
+    .thumb {
+      width: 160px;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .label {
+      color: rgba(255, 230, 200, 0.85);
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      background: rgba(24, 28, 34, 0.65);
+      border: 1px solid rgba(255, 190, 140, 0.3);
+      color: #fdfdfd;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    input::placeholder {
+      color: rgba(255, 215, 185, 0.6);
+    }
+
+    .error {
+      color: #ff8a8a;
+      font-size: 14px;
+      min-height: 18px;
+    }
+
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, .45);
+      z-index: 2000;
+    }
+
+    .confirm-box {
+      background: #1b1e24;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      color: var(--text);
+      width: 420px;
+      max-width: 92vw;
+      min-width: 320px;
+      box-sizing: border-box;
+      display: grid;
+      gap: 10px;
+    }
+
+    .confirm-box input {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      padding: constant(safe-area-inset-top) constant(safe-area-inset-right) constant(safe-area-inset-bottom) constant(safe-area-inset-left);
+    }
+
+    @supports (height: 100dvh) {
+      body {
+        min-height: 100dvh;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav {
+        padding: 12px 16px;
+      }
+
+      .wrap {
+        width: 94vw;
+        margin: 16px auto;
+      }
+
+      .panel {
+        padding: 16px;
+        border-radius: 12px;
+      }
+
+      .row {
+        gap: 8px;
+      }
+
+      .btn {
+        font-size: 16px;
+        padding: 12px 14px;
+      }
+
+      input[type="text"],
+      input[type="password"] {
+        font-size: 16px;
+        padding: 12px;
+      }
+
+      .thumb {
+        width: 44vw;
+        height: auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .nav {
+        padding: 10px 12px;
+      }
+
+      .wrap {
+        width: 92vw;
+        margin: 12px auto;
+      }
+
+      .panel {
+        padding: 12px;
+        border-radius: 12px;
+      }
+
+      .title {
+        font-size: clamp(20px, 6vw, 28px);
+      }
+
+      .row .btn {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .grid {
+        gap: 12px;
+      }
+
+      .thumb {
+        width: 100%;
+        height: auto;
+      }
+
+      .confirm-box {
+        width: 92vw;
+        min-width: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="nav">
+    <div class="row">
+      <a class="brand" href="show.html">Art Showcase</a>
+
+      <div class="nav-music" id="navMusic" title="Play/Pause"></div>
+      <div class="spacer"></div>
+      <div class="nav-avatar" id="navAvatar"></div>
+      <a class="btn" href="show.html">Back to Gallery</a>
+      <button class="btn" id="logout">Log Out</button>
+    </div>
+  </div>
+  <main class="wrap">
+    <section class="panel grid">
+      <div class="title">Admin</div>
+      <div class="panel grid">
+        <div class="section-title">Create User</div>
+        <div class="grid">
+          <div class="field"><span class="label">Username</span><input type="text" id="cu_username" /></div>
+          <div class="field"><span class="label">Email</span><input type="text" id="cu_email" /></div>
+          <div class="field"><span class="label">Password</span><input type="password" id="cu_password" /></div>
+          <div class="row"><button class="btn" id="btnCreate">Create</button>
+            <div class="error" id="cu_error"></div>
+          </div>
+        </div>
+      </div>
+      <div id="users" class="grid"></div>
+    </section>
+  </main>
+  <script>
+    const AUTH_KEY = 'art_showcase_authed';
+    const USER_KEY = 'art_showcase_user';
+    async function getMe() { try { const r = await fetch('api/auth.php?action=me', { credentials: 'include' }); const d = await r.json(); return d && d.user ? d.user : null; } catch (_) { return null; } }
+    (async () => { const me = await getMe(); if (!me || !me.admin) { location.href = 'show.html'; } else { localStorage.setItem(AUTH_KEY, '1'); localStorage.setItem(USER_KEY, me.username); } })();
+
+    const usersEl = document.getElementById('users');
+    const logout = document.getElementById('logout');
+    const navAvatar = document.getElementById('navAvatar');
+    const navMusic = document.getElementById('navMusic');
+    logout.addEventListener('click', async () => { try { await fetch('api/auth.php?action=logout', { method: 'POST', credentials: 'include' }); } catch (_) { } localStorage.removeItem(AUTH_KEY); localStorage.removeItem(USER_KEY); location.href = 'login.html'; });
+
+    function fmt(ts) { try { return new Date(ts).toLocaleString(); } catch (e) { return ''; } }
+    function avatarColor(name) { const s = (name || '').toLowerCase(); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; h = h % 360; return `hsl(${h},70%,45%)`; }
+    async function fetchUsers() { try { const r = await fetch('api/auth.php?action=list_users', { credentials: 'include' }); const d = await r.json(); return d && d.users ? d.users : []; } catch (_) { return []; } }
+    async function createUser(u, e, p) { try { const r = await fetch('api/auth.php?action=create_user', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ username: u, email: e, password: p }) }); return r.ok; } catch (_) { return false; } }
+    async function changePassword(u, p) { try { const r = await fetch('api/auth.php?action=change_password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ username: u, password: p }) }); return r.ok; } catch (_) { return false; } }
+    async function deleteUser(u) { try { const r = await fetch('api/auth.php?action=delete_user', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ username: u }) }); return r.ok; } catch (_) { return false; } }
+    async function fetchItems() { try { const r = await fetch('api/items.php?action=list', { credentials: 'include' }); const d = await r.json(); return d && d.items ? d.items : []; } catch (_) { return []; } }
+    async function deleteItem(id) { try { const r = await fetch('api/items.php?action=delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ id }) }); return r.ok; } catch (_) { return false; } }
+    function openConfirm(msg, ok, onConfirm) { if (!window.__adminConfirm) { const overlay = document.createElement('div'); overlay.className = 'confirm-overlay'; const box = document.createElement('div'); box.className = 'confirm-box'; const text = document.createElement('div'); const actions = document.createElement('div'); actions.className = 'confirm-actions'; const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'btn'; cancel.textContent = 'Cancel'; const okb = document.createElement('button'); okb.type = 'button'; okb.className = 'btn'; okb.textContent = ok || 'Delete'; actions.appendChild(cancel); actions.appendChild(okb); box.appendChild(text); box.appendChild(actions); overlay.appendChild(box); document.body.appendChild(overlay); cancel.addEventListener('click', () => { overlay.style.display = 'none'; }); okb.addEventListener('click', () => { overlay.style.display = 'none'; try { window.__adminOnConfirm && window.__adminOnConfirm(); } catch (_) { } }); window.__adminConfirm = overlay; window.__adminConfirmText = text; window.__adminOnConfirm = null; } window.__adminConfirmText.textContent = msg || ''; window.__adminOnConfirm = onConfirm; window.__adminConfirm.style.display = 'flex'; }
+
+    function openPrompt(msg, ok, onSubmit) { if (!window.__adminPrompt) { const overlay = document.createElement('div'); overlay.className = 'confirm-overlay'; const box = document.createElement('div'); box.className = 'confirm-box'; const text = document.createElement('div'); const input = document.createElement('input'); input.type = 'password'; input.placeholder = 'New password'; const actions = document.createElement('div'); actions.className = 'confirm-actions'; const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'btn'; cancel.textContent = 'Cancel'; const okb = document.createElement('button'); okb.type = 'button'; okb.className = 'btn'; okb.textContent = ok || 'Change'; actions.appendChild(cancel); actions.appendChild(okb); box.appendChild(text); box.appendChild(input); box.appendChild(actions); overlay.appendChild(box); document.body.appendChild(overlay); cancel.addEventListener('click', () => { overlay.style.display = 'none'; }); okb.addEventListener('click', () => { overlay.style.display = 'none'; try { const v = (window.__adminPromptInput.value || '').trim(); window.__adminPromptOnSubmit && window.__adminPromptOnSubmit(v); } catch (_) { } }); input.addEventListener('keydown', e => { if (e.key === 'Enter') { okb.click(); } }); window.__adminPrompt = overlay; window.__adminPromptText = text; window.__adminPromptInput = input; window.__adminPromptOk = okb; window.__adminPromptOnSubmit = null; } window.__adminPromptText.textContent = msg || ''; window.__adminPromptOk.textContent = ok || 'Change'; window.__adminPromptInput.value = ''; window.__adminPrompt.style.display = 'flex'; try { window.__adminPromptInput.focus(); } catch (_) { } window.__adminPromptOnSubmit = onSubmit; }
+
+    async function discoverPlaylist(paths) {
+      const exts = /(\.mp3|\.wav|\.ogg|\.m4a)$/i;
+      const list = new Set();
+      for (const p of paths) {
+        try {
+          const res = await fetch(p);
+          const html = await res.text();
+          const rx = /href=\"([^\"]+?)\"/g; let m;
+          while ((m = rx.exec(html))) {
+            const href = m[1];
+            if (exts.test(href)) {
+              const url = new URL(href, res.url).pathname;
+              list.add(url);
+            }
+          }
+        } catch (_) { }
+      }
+      return Array.from(list);
+    }
+
+    (async function initAudio() {
+      if (!navMusic) return;
+      const MUSIC_STATE = 'art_music_state';
+      const audio = new Audio();
+      audio.preload = 'auto';
+      let playlist = ['music/song_with_morse.wav'];
+      try { const scanned = await discoverPlaylist(['/music/']); scanned.forEach(u => { if (!playlist.includes(u)) playlist.push(u); }); } catch (_) { }
+      let state = { playing: true, index: 0, pos: 0, savedAt: Date.now() };
+      try { state = Object.assign(state, JSON.parse(localStorage.getItem(MUSIC_STATE) || '{}')); } catch (e) { }
+      let index = Math.min(Math.max(state.index || 0, 0), Math.max(playlist.length - 1, 0));
+      function applyState() { localStorage.setItem(MUSIC_STATE, JSON.stringify({ playing: !audio.paused, index, pos: audio.currentTime || 0, savedAt: Date.now(), playlist })); }
+      function setSrc(i) { if (!playlist.length) return; index = (i + playlist.length) % playlist.length; audio.src = playlist[index]; }
+      setSrc(index);
+      audio.addEventListener('loadedmetadata', () => { try { if (state.pos) audio.currentTime = Math.min(state.pos, audio.duration || state.pos); } catch (_) { } });
+      audio.addEventListener('timeupdate', () => { applyState(); });
+      audio.addEventListener('ended', () => { setSrc(index + 1); audio.play().catch(() => { }); });
+      function updateUI() { if (audio.paused) navMusic.classList.remove('playing'); else navMusic.classList.add('playing'); }
+      navMusic.addEventListener('click', () => { if (audio.paused) { audio.play().then(() => { updateUI(); applyState(); }).catch(() => { }); } else { audio.pause(); updateUI(); applyState(); } });
+      if (state.playing) { audio.play().then(() => { updateUI(); }).catch(() => { updateUI(); }); } else { updateUI(); }
+      document.addEventListener('click', function one() { if (audio.paused && state.playing) { audio.play().then(() => { updateUI(); }).catch(() => { }); } document.removeEventListener('click', one); }, { once: true });
+      applyState();
+    })();
+
+    async function render() {
+      const users = await fetchUsers();
+      const items = await fetchItems();
+      usersEl.innerHTML = '';
+      users.forEach(u => {
+        const sec = document.createElement('section');
+        sec.className = 'panel grid';
+        const t = document.createElement('div');
+        t.className = 'title';
+        t.textContent = u.username || 'Unknown';
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        const reg = u.registeredAt ? fmt(u.registeredAt) : 'Unknown';
+        const last = u.lastLoginAt ? fmt(u.lastLoginAt) : 'Never';
+        meta.textContent = `Email: ${u.email || ''} · Registered: ${reg} · Last Login: ${last}`;
+        const actions = document.createElement('div');
+        actions.className = 'row';
+        const change = document.createElement('button');
+        change.className = 'btn';
+        change.textContent = 'Change Password';
+        change.addEventListener('click', () => { openPrompt('Enter new password', 'Change', async (np) => { if (!np || np.trim().length < 4) return; await changePassword(u.username, np.trim()); }); });
+        const delUser = document.createElement('button');
+        delUser.className = 'btn';
+        delUser.textContent = 'Delete Account';
+        delUser.addEventListener('click', () => { if ((u.username || '').trim().toLowerCase() === 'admin') return; openConfirm('Delete this user and related data?', 'Delete', async () => { await deleteUser(u.username); const userItems = items.filter(x => (x.uploader || '').trim().toLowerCase() === (u.username || '').trim().toLowerCase()); for (const it of userItems) { await deleteItem(it.id); } render(); }); });
+        actions.appendChild(change);
+        actions.appendChild(delUser);
+
+        const details = document.createElement('div');
+        details.className = 'grid';
+
+        const secA = document.createElement('div');
+        secA.className = 'grid';
+        const stA = document.createElement('div'); stA.className = 'section-title'; stA.textContent = 'Artworks';
+        const listA = document.createElement('div'); listA.className = 'list';
+        items.filter(it => (it.uploader || '').trim().toLowerCase() === (u.username || '').trim().toLowerCase())
+          .forEach(it => {
+            const item = document.createElement('div'); item.className = 'item';
+            const top = document.createElement('div'); top.className = 'row';
+            const left = document.createElement('div'); left.className = 'row';
+            const img = document.createElement('img'); img.className = 'thumb'; img.src = it.src; img.alt = it.title || 'Artwork';
+            const name = document.createElement('div'); name.textContent = it.title || 'Untitled';
+            left.appendChild(img); left.appendChild(name);
+            const right = document.createElement('div'); right.className = 'row';
+            const open = document.createElement('a'); open.className = 'btn'; open.href = 'detail.html?id=' + encodeURIComponent(it.id); open.textContent = 'Open';
+            const del = document.createElement('button'); del.className = 'btn'; del.textContent = 'Delete';
+            del.addEventListener('click', () => { openConfirm('Delete this artwork?', 'Delete', async () => { await deleteItem(it.id); render(); }); });
+            right.appendChild(open); right.appendChild(del);
+            top.appendChild(left); top.appendChild(right);
+            item.appendChild(top);
+            const meta2 = document.createElement('div'); meta2.className = 'meta'; meta2.textContent = it.uploaded_at ? fmt(it.uploaded_at) : '';
+            item.appendChild(meta2);
+            listA.appendChild(item);
+          });
+        secA.appendChild(stA); secA.appendChild(listA);
+
+        const secC = document.createElement('div');
+        secC.className = 'grid';
+        const stC = document.createElement('div'); stC.className = 'section-title'; stC.textContent = 'Comments';
+        const listC = document.createElement('div'); listC.className = 'list';
+        (async () => { for (const it of items) { try { const r = await fetch('api/comments.php?action=list&item_id=' + encodeURIComponent(it.id), { credentials: 'include' }); const d = await r.json(); const cs = (d && d.comments) ? d.comments : []; cs.filter(c => (c.name || '').trim().toLowerCase() === (u.username || '').trim().toLowerCase()).forEach(c => { const item = document.createElement('div'); item.className = 'item'; const top = document.createElement('div'); top.className = 'row'; const left = document.createElement('div'); left.textContent = ((c.retracted_at ? '[Retracted] ' : '') + (c.text || '')); const right = document.createElement('div'); right.className = 'row'; const meta3 = document.createElement('div'); meta3.className = 'meta'; meta3.textContent = fmt(c.at); const del = document.createElement('button'); del.className = 'btn'; del.textContent = 'Delete'; del.addEventListener('click', () => { openConfirm('Delete this comment?', 'Delete', async () => { try { await fetch('api/comments.php?action=delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ id: c.id }) }); } catch (_) { } render(); }); }); right.appendChild(meta3); right.appendChild(del); top.appendChild(left); top.appendChild(right); item.appendChild(top); const link = document.createElement('a'); link.className = 'btn'; link.href = 'detail.html?id=' + encodeURIComponent(it.id); link.textContent = 'Open Artwork'; item.appendChild(link); listC.appendChild(item); }); } catch (_) { } } })();
+        secC.appendChild(stC); secC.appendChild(listC);
+
+        details.appendChild(secA);
+        details.appendChild(secC);
+        sec.appendChild(t);
+        sec.appendChild(meta);
+        sec.appendChild(actions);
+        sec.appendChild(details);
+        usersEl.appendChild(sec);
+      });
+    }
+
+    const cu_username = document.getElementById('cu_username');
+    const cu_email = document.getElementById('cu_email');
+    const cu_password = document.getElementById('cu_password');
+    const cu_error = document.getElementById('cu_error');
+    const btnCreate = document.getElementById('btnCreate');
+    function validEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s); }
+    btnCreate.addEventListener('click', async () => { cu_error.textContent = ''; const u = (cu_username.value || '').trim(); const em = (cu_email.value || '').trim(); const p = (cu_password.value || '').trim(); if (!u || !p) { cu_error.textContent = 'Username and password are required.'; return; } if (p.length < 4) { cu_error.textContent = 'Password must be at least 4 characters.'; return; } if (em && !validEmail(em)) { cu_error.textContent = 'Invalid email.'; return; } const ok = await createUser(u, em, p); if (!ok) { cu_error.textContent = 'Create failed or user exists.'; return; } cu_username.value = ''; cu_email.value = ''; cu_password.value = ''; render(); });
+    render();
+    const currentUser = localStorage.getItem(USER_KEY) || '';
+    if (currentUser) {
+      navAvatar.textContent = currentUser.trim().charAt(0).toUpperCase();
+      navAvatar.style.background = avatarColor(currentUser);
+    } else {
+      navAvatar.style.display = 'none';
+    }
+  </script>
+</body>
+
+</html>

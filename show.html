@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Art Showcase — Gallery</title>
+  <link rel="icon" type="image/jpeg" href="photo/s.jpg" />
+  <style>
+    :root {
+      --bg: #0f1116;
+      --panel: #1b1e24;
+      --border: #2a2f38;
+      --text: #e8eaee;
+      --muted: #a4a9b3;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, Arial;
+      background: url('photo/gouzi.jpg') center/cover no-repeat fixed;
+      color: var(--text);
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(27, 30, 36, .6);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .brand {
+      font-weight: 700;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .wrap {
+      width: min(1080px, 92vw);
+      margin: 24px auto;
+    }
+
+    .panel {
+      background: rgba(22, 24, 30, 0.42);
+      border: 1px solid rgba(255, 245, 235, 0.18);
+      border-radius: 16px;
+      padding: 22px;
+      backdrop-filter: blur(2px);
+    }
+
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .title {
+      font-size: clamp(22px, 4vw, 34px);
+      color: #ffffff;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: rgba(22, 24, 30, 0.42);
+      border: 1px solid rgba(255, 245, 235, 0.18);
+      border-radius: 12px;
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+      backdrop-filter: blur(6px);
+    }
+
+    .card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-body {
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .card-desc {
+      color: rgba(255, 230, 200, 0.85);
+      font-size: 14px;
+    }
+
+    .card-meta {
+      color: rgba(255, 235, 210, 0.8);
+      font-size: 12px;
+    }
+
+    .prompt-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, .45);
+      z-index: 2000;
+    }
+
+    .prompt-box {
+      background: #1b1e24;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      color: var(--text);
+      min-width: 240px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .prompt-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+
+    .empty {
+      color: var(--muted);
+    }
+
+    .btn {
+      background: #2a2f38;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn:hover {
+      background: #343943;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .nav-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+
+    .nav-music {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #222 url('photo/manbo.jpg') center/cover no-repeat;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      animation: spin 3s linear infinite;
+      animation-play-state: paused;
+    }
+
+    @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .nav-music.playing {
+      animation-play-state: running;
+    }
+
+    .spacer {
+      margin-left: auto;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      padding: constant(safe-area-inset-top) constant(safe-area-inset-right) constant(safe-area-inset-bottom) constant(safe-area-inset-left);
+    }
+
+    @supports (height: 100dvh) {
+      body {
+        min-height: 100dvh;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav {
+        padding: 12px 16px;
+      }
+
+      .wrap {
+        width: 94vw;
+        margin: 16px auto;
+      }
+
+      .panel {
+        padding: 16px;
+        border-radius: 12px;
+      }
+
+      .row {
+        gap: 8px;
+      }
+
+      .btn {
+        font-size: 16px;
+        padding: 10px 14px;
+      }
+
+      .gallery {
+        gap: 14px;
+      }
+
+      .card img {
+        height: clamp(160px, 30vw, 220px);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .nav {
+        padding: 10px 12px;
+      }
+
+      .wrap {
+        width: 92vw;
+        margin: 12px auto;
+      }
+
+      .panel {
+        padding: 12px;
+        border-radius: 12px;
+      }
+
+      .title {
+        font-size: clamp(20px, 6vw, 28px);
+      }
+
+      .gallery {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 12px;
+      }
+
+      .row .btn {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="nav">
+    <div class="row">
+      <a class="brand" href="show.html">Art Showcase</a>
+      <div class="nav-music" id="navMusic" title="Play/Pause"></div>
+      <div class="spacer"></div>
+      <div class="nav-avatar" id="navAvatar"></div>
+      <a class="btn" href="upload.html">New Artwork</a>
+      <button class="btn" id="logout">Log Out</button>
+    </div>
+  </div>
+  <main class="wrap">
+    <section class="panel">
+      <div class="bar">
+        <div class="title">Gallery</div>
+      </div>
+      <div id="gallery" class="gallery"></div>
+      <div id="empty" class="empty"></div>
+    </section>
+  </main>
+  <script>
+    const AUTH_KEY = 'art_showcase_authed';
+    const USER_KEY = 'art_showcase_user';
+    async function getMe() { try { const r = await fetch('api/auth.php?action=me', { credentials: 'include' }); const d = await r.json(); return d && d.user ? d.user : null; } catch (_) { return null; } }
+
+    const gallery = document.getElementById('gallery');
+    const empty = document.getElementById('empty');
+    const logout = document.getElementById('logout');
+    const navAvatar = document.getElementById('navAvatar');
+    const navMusic = document.getElementById('navMusic');
+
+    async function fetchItems() {
+      try { const r = await fetch('api/items.php?action=list', { credentials: 'include' }); const d = await r.json(); return d && d.items ? d.items : []; } catch (_) { return []; }
+    }
+
+    function fmt(ts) {
+      try { return new Date(ts).toLocaleString(); } catch (e) { return ''; }
+    }
+
+    function avatarColor(name) {
+      const s = (name || '').toLowerCase();
+      let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      h = h % 360; return `hsl(${h},70%,45%)`;
+    }
+
+    async function discoverPlaylist(paths) {
+      const exts = /(\.mp3|\.wav|\.ogg|\.m4a)$/i;
+      const list = new Set();
+      for (const p of paths) {
+        try {
+          const res = await fetch(p);
+          const html = await res.text();
+          const rx = /href=\"([^\"]+?)\"/g; let m;
+          while ((m = rx.exec(html))) {
+            const href = m[1];
+            if (exts.test(href)) {
+              const url = new URL(href, res.url).pathname;
+              list.add(url);
+            }
+          }
+        } catch (_) { }
+      }
+      return Array.from(list);
+    }
+
+    (async function initAudio() {
+      if (!navMusic) return;
+      const MUSIC_STATE = 'art_music_state';
+      const audio = new Audio();
+      audio.preload = 'auto';
+      let playlist = ['music/song_with_morse.wav'];
+      try { const scanned = await discoverPlaylist(['/music/']); scanned.forEach(u => { if (!playlist.includes(u)) playlist.push(u); }); } catch (_) { }
+      let state = { playing: true, index: 0, pos: 0, savedAt: Date.now() };
+      try { state = Object.assign(state, JSON.parse(localStorage.getItem(MUSIC_STATE) || '{}')); } catch (e) { }
+      let index = Math.min(Math.max(state.index || 0, 0), Math.max(playlist.length - 1, 0));
+      function applyState() { localStorage.setItem(MUSIC_STATE, JSON.stringify({ playing: !audio.paused, index, pos: audio.currentTime || 0, savedAt: Date.now(), playlist })); }
+      function setSrc(i) { if (!playlist.length) return; index = (i + playlist.length) % playlist.length; audio.src = playlist[index]; }
+      setSrc(index);
+      audio.addEventListener('loadedmetadata', () => { try { if (state.pos) audio.currentTime = Math.min(state.pos, audio.duration || state.pos); } catch (_) { } });
+      audio.addEventListener('timeupdate', () => { applyState(); });
+      audio.addEventListener('ended', () => { setSrc(index + 1); audio.play().catch(() => { }); });
+      function updateUI() { if (audio.paused) navMusic.classList.remove('playing'); else navMusic.classList.add('playing'); }
+      navMusic.addEventListener('click', () => { if (audio.paused) { audio.play().then(() => { updateUI(); applyState(); }).catch(() => { }); } else { audio.pause(); updateUI(); applyState(); } });
+      if (state.playing) { audio.play().then(() => { updateUI(); }).catch(() => { updateUI(); }); } else { updateUI(); }
+      document.addEventListener('click', function one() { if (audio.paused && state.playing) { audio.play().then(() => { updateUI(); }).catch(() => { }); } document.removeEventListener('click', one); }, { once: true });
+      applyState();
+    })();
+
+    async function render() {
+      const items = await fetchItems();
+      gallery.innerHTML = '';
+      empty.textContent = '';
+      if (!items.length) {
+        empty.innerHTML = 'No artworks yet. Go to <a href="upload.html">Upload</a>.';
+        return;
+      }
+      items.forEach(item => {
+        const card = document.createElement('a');
+        card.className = 'card';
+        card.href = 'detail.html?id=' + encodeURIComponent(item.id);
+        card.addEventListener('click', e => {
+          if (!authed()) {
+            e.preventDefault();
+            if (!window.__loginOverlay) {
+              const overlay = document.createElement('div');
+              overlay.className = 'prompt-overlay';
+              const box = document.createElement('div');
+              box.className = 'prompt-box';
+              const msg = document.createElement('div');
+              msg.textContent = 'Login required to view this content.';
+              const actions = document.createElement('div');
+              actions.className = 'prompt-actions';
+              const cancel = document.createElement('button');
+              cancel.type = 'button';
+              cancel.className = 'btn';
+              cancel.textContent = 'Cancel';
+              const ok = document.createElement('button');
+              ok.type = 'button';
+              ok.className = 'btn';
+              ok.textContent = 'Login';
+              actions.appendChild(cancel);
+              actions.appendChild(ok);
+              box.appendChild(msg);
+              box.appendChild(actions);
+              overlay.appendChild(box);
+              document.body.appendChild(overlay);
+              cancel.addEventListener('click', () => { overlay.style.display = 'none'; });
+              ok.addEventListener('click', () => { overlay.style.display = 'none'; location.href = 'login.html'; });
+              window.__loginOverlay = overlay;
+            }
+            window.__loginOverlay.style.display = 'flex';
+          }
+        });
+
+        const img = document.createElement('img');
+        img.src = 'api/items.php?action=img&id=' + encodeURIComponent(item.id);
+        img.addEventListener('error', () => { try { img.src = item.src || img.src; } catch (_) { } });
+        img.alt = item.title || 'Artwork';
+        const body = document.createElement('div');
+        body.className = 'card-body';
+        const t = document.createElement('div');
+        t.className = 'card-title';
+        t.textContent = item.title || 'Untitled';
+        const m = document.createElement('div');
+        m.className = 'card-meta';
+        const who = item.uploader || 'Unknown';
+        const when = item.uploaded_at ? fmt(item.uploaded_at) : '';
+        m.textContent = `By ${who}${when ? ' · ' + when : ''}`;
+        const d = document.createElement('div');
+        d.className = 'card-desc';
+        d.textContent = item.description || '';
+        body.appendChild(t);
+        body.appendChild(m);
+        body.appendChild(d);
+        card.appendChild(img);
+        card.appendChild(body);
+        gallery.appendChild(card);
+      });
+    }
+
+    (async () => { const me = await getMe(); let u = me && me.username ? me.username : ''; if (!u) { u = (localStorage.getItem(USER_KEY) || '').trim(); } if (u) { localStorage.setItem(AUTH_KEY, '1'); localStorage.setItem(USER_KEY, u); navAvatar.textContent = u.trim().charAt(0).toUpperCase(); navAvatar.style.background = avatarColor(u); try { navAvatar.style.color = '#fff'; } catch (_) { } } else { navAvatar.style.display = 'none'; } })();
+
+    (async () => { const me = await getMe(); if (me && me.username) { logout.textContent = 'Log Out'; logout.addEventListener('click', async () => { try { await fetch('api/auth.php?action=logout', { method: 'POST', credentials: 'include' }); } catch (_) { } localStorage.removeItem(AUTH_KEY); localStorage.removeItem(USER_KEY); location.href = 'login.html'; }); } else { logout.textContent = 'Login'; logout.addEventListener('click', () => { location.href = 'login.html'; }); } })();
+
+    render();
+  </script>
+</body>
+
+</html>

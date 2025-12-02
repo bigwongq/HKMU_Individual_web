@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Art Showcase — Upload</title>
+  <link rel="icon" type="image/jpeg" href="photo/s2.jpg" />
+  <style>
+    :root {
+      --bg: #0f1116;
+      --panel: #1b1e24;
+      --border: #2a2f38;
+      --text: #e8eaee;
+      --muted: #a4a9b3;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, Arial;
+      background: url('photo/l.jpg') center/cover no-repeat fixed;
+      color: var(--text);
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(27, 30, 36, .6);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .brand {
+      font-weight: 700;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .wrap {
+      width: min(1080px, 92vw);
+      margin: 24px auto;
+    }
+
+    .panel {
+      background: rgba(22, 24, 30, 0.42);
+      border: 1px solid rgba(255, 245, 235, 0.18);
+      border-radius: 16px;
+      padding: 22px;
+      backdrop-filter: blur(2px);
+    }
+
+    .title {
+      font-size: clamp(22px, 4vw, 34px);
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .label {
+      color: rgba(255, 230, 200, 0.85);
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    input[type="file"],
+    textarea {
+      background: rgba(24, 28, 34, 0.65);
+      border: 1px solid rgba(255, 190, 140, 0.3);
+      color: #fdfdfd;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: rgba(255, 215, 185, 0.6);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .btn {
+      background: rgba(40, 46, 58, 0.8);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background: rgba(52, 58, 72, 0.9);
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: 100%;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 14px;
+    }
+
+    .error {
+      color: #ff8a8a;
+      font-size: 14px;
+      min-height: 18px;
+    }
+
+    .links {
+      color: rgba(255, 235, 210, 0.85);
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .links a {
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .preview {
+      width: 300px;
+      height: 200px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 245, 235, 0.18);
+      overflow: hidden;
+      display: none;
+      margin-top: 10px;
+      background: rgba(22, 24, 30, 0.26);
+      backdrop-filter: blur(2px);
+    }
+
+    .preview.show {
+      display: block;
+    }
+
+    .preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #image {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+    }
+
+    .file-control {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .file-btn {
+      background: rgba(40, 46, 58, 0.9);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .file-btn:hover {
+      background: rgba(52, 58, 72, 0.95);
+      box-shadow: 0 0 0 3px rgba(255, 190, 140, 0.25) inset;
+    }
+
+
+
+    .file-name {
+      color: rgba(255, 235, 210, 0.85);
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 300px;
+    }
+
+
+
+    .nav-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+
+    .nav-music {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #222 url('photo/manbo.jpg') center/cover no-repeat;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      animation: spin 3s linear infinite;
+      animation-play-state: paused;
+    }
+
+    @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .nav-music.playing {
+      animation-play-state: running;
+    }
+
+    .spacer {
+      margin-left: auto;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      padding: constant(safe-area-inset-top) constant(safe-area-inset-right) constant(safe-area-inset-bottom) constant(safe-area-inset-left);
+    }
+
+    @supports (height: 100dvh) {
+      body {
+        min-height: 100dvh;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav {
+        padding: 12px 16px;
+      }
+
+      .wrap {
+        width: 94vw;
+        margin: 16px auto;
+      }
+
+      .panel {
+        padding: 16px;
+        border-radius: 12px;
+      }
+
+      .row {
+        gap: 8px;
+      }
+
+      .btn {
+        font-size: 16px;
+        padding: 12px 14px;
+      }
+
+      input[type="text"],
+      input[type="file"],
+      textarea {
+        font-size: 16px;
+        padding: 12px;
+      }
+
+      .file-control {
+        flex-wrap: wrap;
+      }
+
+      .file-name {
+        max-width: 100%;
+      }
+
+      .preview {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 3 / 2;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .nav {
+        padding: 10px 12px;
+      }
+
+      .wrap {
+        width: 92vw;
+        margin: 12px auto;
+      }
+
+      .panel {
+        padding: 12px;
+        border-radius: 12px;
+      }
+
+      .title {
+        font-size: clamp(20px, 6vw, 28px);
+      }
+
+      .row.actions .btn {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .grid {
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="nav">
+    <div class="row">
+      <a class="brand" href="show.html">Art Showcase</a>
+      <div class="nav-music" id="navMusic" title="Play/Pause"></div>
+      <div class="spacer"></div>
+      <div class="nav-avatar" id="navAvatar"></div>
+      <a class="btn" href="show.html">Show Gallery</a>
+      <button class="btn" id="logout">Log Out</button>
+    </div>
+  </div>
+  <main class="wrap">
+    <section class="panel">
+      <div class="title">Upload Artwork</div>
+      <form id="uploadForm">
+        <div class="field">
+          <span class="label">Image</span>
+          <input type="file" id="image" accept="image/*" />
+          <div class="file-control">
+            <button type="button" id="btnChoose" class="btn file-btn">Choose File</button>
+            <span id="fileName" class="file-name">No file selected</span>
+          </div>
+        </div>
+        <div class="preview" id="previewBox"><img id="previewImg" alt="Preview" /></div>
+        <div class="field">
+          <span class="label">Title</span>
+          <input type="text" id="title" placeholder="Untitled" />
+        </div>
+        <div class="field">
+          <span class="label">Introduction</span>
+          <textarea id="desc" placeholder="Write a short introduction"></textarea>
+        </div>
+        <div class="row actions">
+          <button type="submit" class="btn">Publish</button>
+          <div class="error" id="uploadError"></div>
+        </div>
+        <div class="links">Published items appear on <a href="show.html">Show</a>.</div>
+      </form>
+    </section>
+  </main>
+  <script>
+    const AUTH_KEY = 'art_showcase_authed';
+    const USER_KEY = 'art_showcase_user';
+    async function getMe() { try { const r = await fetch('api/auth.php?action=me', { credentials: 'include' }); const d = await r.json(); return d && d.user ? d.user : null; } catch (_) { return null; } }
+    (async () => { const me = await getMe(); if (!me || !me.username) { location.href = 'login.html'; } else { localStorage.setItem(AUTH_KEY, '1'); localStorage.setItem(USER_KEY, me.username); } })();
+
+    const uploadForm = document.getElementById('uploadForm');
+    const image = document.getElementById('image');
+    const btnChoose = document.getElementById('btnChoose');
+    const fileName = document.getElementById('fileName');
+    const title = document.getElementById('title');
+    const desc = document.getElementById('desc');
+    const uploadError = document.getElementById('uploadError');
+    const logout = document.getElementById('logout');
+    const navAvatar = document.getElementById('navAvatar');
+    const navMusic = document.getElementById('navMusic');
+    btnChoose.addEventListener('click', () => { image.click(); });
+
+    async function createItem(fd) {
+      try { const r = await fetch('api/items.php?action=create', { method: 'POST', credentials: 'include', body: fd }); const d = await r.json(); return { ok: r.ok, data: d }; } catch (_) { return { ok: false, data: null }; }
+    }
+
+    function avatarColor(name) {
+      const s = (name || '').toLowerCase();
+      let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      h = h % 360; return `hsl(${h},70%,45%)`;
+    }
+
+    async function discoverPlaylist(paths) {
+      const exts = /(\.mp3|\.wav|\.ogg|\.m4a)$/i;
+      const list = new Set();
+      for (const p of paths) {
+        try {
+          const res = await fetch(p);
+          const html = await res.text();
+          const rx = /href=\"([^\"]+?)\"/g; let m;
+          while ((m = rx.exec(html))) {
+            const href = m[1];
+            if (exts.test(href)) {
+              const url = new URL(href, res.url).pathname;
+              list.add(url);
+            }
+          }
+        } catch (_) { }
+      }
+      return Array.from(list);
+    }
+
+    (async function initAudio() {
+      if (!navMusic) return;
+      const MUSIC_STATE = 'art_music_state';
+      const audio = new Audio();
+      audio.preload = 'auto';
+      let playlist = ['music/song_with_morse.wav'];
+      try { const scanned = await discoverPlaylist(['/music/']); scanned.forEach(u => { if (!playlist.includes(u)) playlist.push(u); }); } catch (_) { }
+      let state = { playing: true, index: 0, pos: 0, savedAt: Date.now() };
+      try { state = Object.assign(state, JSON.parse(localStorage.getItem(MUSIC_STATE) || '{}')); } catch (e) { }
+      let index = Math.min(Math.max(state.index || 0, 0), Math.max(playlist.length - 1, 0));
+      function applyState() { localStorage.setItem(MUSIC_STATE, JSON.stringify({ playing: !audio.paused, index, pos: audio.currentTime || 0, savedAt: Date.now(), playlist })); }
+      function setSrc(i) { if (!playlist.length) return; index = (i + playlist.length) % playlist.length; audio.src = playlist[index]; }
+      setSrc(index);
+      audio.addEventListener('loadedmetadata', () => { try { if (state.pos) audio.currentTime = Math.min(state.pos, audio.duration || state.pos); } catch (_) { } });
+      audio.addEventListener('timeupdate', () => { applyState(); });
+      audio.addEventListener('ended', () => { setSrc(index + 1); audio.play().catch(() => { }); });
+      function updateUI() { if (audio.paused) navMusic.classList.remove('playing'); else navMusic.classList.add('playing'); }
+      navMusic.addEventListener('click', () => { if (audio.paused) { audio.play().then(() => { updateUI(); applyState(); }).catch(() => { }); } else { audio.pause(); updateUI(); applyState(); } });
+      if (state.playing) { audio.play().then(() => { updateUI(); }).catch(() => { updateUI(); }); } else { updateUI(); }
+      document.addEventListener('click', function one() { if (audio.paused && state.playing) { audio.play().then(() => { updateUI(); }).catch(() => { }); } document.removeEventListener('click', one); }, { once: true });
+      applyState();
+    })();
+
+    (async () => { const me = await getMe(); let u = me && me.username ? me.username : ''; if (!u) { u = (localStorage.getItem(USER_KEY) || '').trim(); } if (u) { navAvatar.textContent = u.trim().charAt(0).toUpperCase(); navAvatar.style.background = avatarColor(u); try { navAvatar.style.color = '#fff'; } catch (_) { } } else { navAvatar.style.display = 'none'; } })();
+
+    function coverCropResize(img, targetW, targetH, quality = 0.82) {
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW; canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      const srcRatio = img.width / img.height;
+      const dstRatio = targetW / targetH;
+      let sx, sy, sw, sh;
+      if (srcRatio > dstRatio) {
+        sh = img.height;
+        sw = sh * dstRatio;
+        sx = (img.width - sw) / 2;
+        sy = 0;
+      } else {
+        sw = img.width;
+        sh = sw / dstRatio;
+        sx = 0;
+        sy = (img.height - sh) / 2;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+      return canvas.toDataURL('image/jpeg', quality);
+    }
+
+    const PREVIEW_W = 300, PREVIEW_H = 200;
+    const THUMB_W = 600, THUMB_H = 400;
+
+    image.addEventListener('change', () => {
+      const f = image.files && image.files[0];
+      const previewBox = document.getElementById('previewBox');
+      const previewImg = document.getElementById('previewImg');
+      if (!f) { previewBox.classList.remove('show'); previewImg.src = ''; return; }
+      try { fileName.textContent = f ? f.name : 'No file selected'; } catch (_) { }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          let src;
+          try { src = coverCropResize(img, PREVIEW_W, PREVIEW_H, 0.9); } catch (e) { src = reader.result; }
+          previewImg.src = src;
+          previewBox.classList.add('show');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(f);
+    });
+
+    uploadForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      uploadError.textContent = '';
+      const f = image.files && image.files[0];
+      if (!f) { uploadError.textContent = 'Please select an image.'; return; }
+      const fd = new FormData();
+      fd.append('title', title.value.trim());
+      fd.append('description', desc.value.trim());
+      fd.append('image', f);
+      const res = await createItem(fd);
+      if (!res.ok) { uploadError.textContent = 'Upload failed' + (res.data && res.data.error ? (': ' + res.data.error) : '.'); return; }
+      uploadForm.reset();
+      try { document.getElementById('previewBox').classList.remove('show'); document.getElementById('previewImg').src = ''; } catch (_) { }
+      location.href = 'show.html';
+    });
+
+    logout.addEventListener('click', async () => { try { await fetch('api/auth.php?action=logout', { method: 'POST', credentials: 'include' }); } catch (_) { } localStorage.removeItem(AUTH_KEY); localStorage.removeItem(USER_KEY); location.href = 'login.html'; });
+  </script>
+</body>
+
+</html>

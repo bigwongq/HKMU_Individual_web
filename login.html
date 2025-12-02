@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Art Showcase — Login</title>
+  <link rel="icon" type="image/jpeg" href="photo/h2.jpg" />
+  <style>
+    :root {
+      --bg: #0f1116;
+      --panel: #1b1e24;
+      --border: #2a2f38;
+      --text: #e8eaee;
+      --muted: #a4a9b3;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, Arial;
+      background: url('photo/hutao.jpg') center/cover no-repeat fixed;
+      color: var(--text);
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(27, 30, 36, .6);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .brand {
+      font-weight: 700;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .wrap {
+      width: min(1080px, 92vw);
+      margin: 24px auto;
+    }
+
+    .wrap.center {
+      min-height: calc(100vh - 72px);
+      display: grid;
+      place-items: center;
+    }
+
+    .wrap.center .login {
+      transform: translateY(-10%);
+    }
+
+    .panel {
+      background: rgba(27, 30, 36, 0.4);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .login.panel {
+      background: rgba(22, 24, 30, 0.42);
+      border-color: rgba(255, 245, 235, 0.18);
+    }
+
+    .login .title {
+      color: #ffffff;
+    }
+
+    .login .subtitle {
+      color: rgba(255, 235, 210, 0.85);
+    }
+
+    .login .label {
+      color: rgba(255, 230, 200, 0.85);
+    }
+
+    .login input[type="text"],
+    .login input[type="password"] {
+      background: rgba(24, 28, 34, 0.65);
+      border: 1px solid rgba(255, 190, 140, 0.3);
+      color: #fdfdfd;
+    }
+
+    .login input::placeholder {
+      color: rgba(255, 215, 185, 0.6);
+    }
+
+    .login .btn {
+      background: rgba(40, 46, 58, 0.8);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .login .btn:hover {
+      background: rgba(52, 58, 72, 0.9);
+    }
+
+    .login {
+      width: min(92vw, 460px);
+      margin: 10vh auto;
+    }
+
+    .title {
+      font-size: clamp(22px, 4vw, 34px);
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      background: #21252b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .btn {
+      background: #2a2f38;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn:hover {
+      background: #343943;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: 100%;
+      align-items: center;
+    }
+
+    .error {
+      color: #ff8a8a;
+      font-size: 14px;
+      min-height: 18px;
+    }
+
+    .links {
+      color: rgba(255, 235, 210, 0.85);
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .links a {
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .tab {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #2a2f38;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .tab.active {
+      background: #343943;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .nav-music {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #222 url('photo/manbo.jpg') center/cover no-repeat;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      animation: spin 3s linear infinite;
+      animation-play-state: paused;
+    }
+
+    @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .nav-music.playing {
+      animation-play-state: running;
+    }
+
+
+    .actions {
+      margin-top: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .nav {
+        padding: 12px 16px;
+      }
+
+      .login {
+        width: min(94vw, 460px);
+        margin: 6vh auto;
+      }
+
+      .panel {
+        padding: 16px;
+        border-radius: 14px;
+      }
+
+      .field {
+        gap: 6px;
+      }
+
+      .row {
+        gap: 8px;
+      }
+
+      .login input[type="text"],
+      .login input[type="password"] {
+        font-size: 16px;
+        padding: 12px;
+      }
+
+      .login .btn {
+        font-size: 16px;
+        padding: 12px 14px;
+      }
+
+      .title {
+        font-size: clamp(22px, 6vw, 32px);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .login {
+        width: 92vw;
+        margin: 3vh auto;
+      }
+
+      .panel {
+        padding: 12px;
+        border-radius: 12px;
+      }
+
+      .row.actions {
+        gap: 10px;
+      }
+
+      .row.actions .btn {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+    }
+
+    @supports (min-height: 100dvh) {
+      .wrap.center {
+        min-height: calc(100dvh - 72px);
+      }
+    }
+
+    @supports (padding: env(safe-area-inset-top)) {
+      .nav {
+        padding-top: calc(16px + env(safe-area-inset-top));
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="nav">
+    <div class="row">
+      <a class="brand" href="show.html">Art Showcase</a>
+      <div class="nav-music" id="navMusic" title="Play/Pause"></div>
+    </div>
+  </div>
+  <main class="wrap">
+    <section class="login panel">
+      <div class="title">Welcome</div>
+      <div class="subtitle">Log in or create an account.</div>
+
+      <form id="loginForm">
+        <div class="field">
+          <span class="label">Username</span>
+          <input type="text" id="username" placeholder="" autocomplete="username" />
+        </div>
+        <div class="field">
+          <span class="label">Password</span>
+          <input type="password" id="password" placeholder="" autocomplete="current-password" />
+        </div>
+        <div class="row actions">
+          <button id="btnLogin" type="submit" class="btn">Login</button>
+          <button id="btnToRegister" type="button" class="btn">Register</button>
+        </div>
+        <div class="error" id="loginError"></div>
+      </form>
+      <form id="registerForm" class="hidden">
+        <div class="field">
+          <span class="label">Username</span>
+          <input type="text" id="r_username" placeholder="your name" />
+        </div>
+        <div class="field">
+          <span class="label">Email</span>
+          <input type="text" id="r_email" placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <span class="label">Password</span>
+          <input type="password" id="r_password" placeholder="password" />
+        </div>
+        <div class="field">
+          <span class="label">Confirm Password</span>
+          <input type="password" id="r_password2" placeholder="confirm password" />
+        </div>
+        <div class="row actions">
+          <button id="btnDoRegister" type="button" class="btn">Register</button>
+          <button id="btnBack" type="button" class="btn">Back</button>
+        </div>
+        <div class="error" id="registerError"></div>
+      </form>
+    </section>
+  </main>
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const username = document.getElementById('username');
+    const password = document.getElementById('password');
+    const loginError = document.getElementById('loginError');
+    const AUTH_KEY = 'art_showcase_authed';
+    const USER_KEY = 'art_showcase_user';
+    const USERS_KEY = 'art_showcase_users';
+    const registerForm = document.getElementById('registerForm');
+    const r_username = document.getElementById('r_username');
+    const r_email = document.getElementById('r_email');
+    const r_password = document.getElementById('r_password');
+    const r_password2 = document.getElementById('r_password2');
+    const registerError = document.getElementById('registerError');
+    const btnToRegister = document.getElementById('btnToRegister');
+    const btnDoRegister = document.getElementById('btnDoRegister');
+    const btnBack = document.getElementById('btnBack');
+
+    async function getMe() { try { const r = await fetch('api/auth.php?action=me', { credentials: 'include' }); const d = await r.json(); return d && d.user ? d.user : null; } catch (_) { return null; } }
+    (async () => { const me = await getMe(); if (me && me.username) { localStorage.setItem(AUTH_KEY, '1'); localStorage.setItem(USER_KEY, me.username); location.href = me.admin ? 'admin.html' : 'show.html'; } })();
+
+    const wrapEl = document.querySelector('.wrap');
+    function showLogin() { loginForm.classList.remove('hidden'); registerForm.classList.add('hidden'); loginError.textContent = ''; registerError.textContent = ''; wrapEl.classList.remove('center'); try { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; } catch (_) { } }
+    function showRegister() { registerForm.classList.remove('hidden'); loginForm.classList.add('hidden'); loginError.textContent = ''; registerError.textContent = ''; wrapEl.classList.add('center'); try { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; } catch (_) { } }
+    btnToRegister.addEventListener('click', () => showRegister());
+    btnBack.addEventListener('click', () => showLogin());
+
+    loginForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      loginError.textContent = '';
+      const u = username.value.trim();
+      const p = password.value.trim();
+      try {
+        const r = await fetch('api/auth.php?action=login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ username: u, password: p }) });
+        const d = await r.json();
+        if (!r.ok) { loginError.textContent = 'Wrong credentials.'; return; }
+        localStorage.setItem(AUTH_KEY, '1');
+        localStorage.setItem(USER_KEY, d.user && d.user.username ? d.user.username : u);
+        location.href = (d.user && d.user.admin) ? 'admin.html' : 'show.html';
+      } catch (_) {
+        loginError.textContent = 'Network error.';
+      }
+    });
+
+    btnDoRegister.addEventListener('click', async () => {
+      registerError.textContent = '';
+      const u = r_username.value.trim();
+      const em = r_email.value.trim();
+      const p1 = r_password.value.trim();
+      const p2 = r_password2.value.trim();
+      if (!u || !p1 || !p2) { registerError.textContent = 'Please fill all required fields.'; return; }
+      if (p1.length < 4) { registerError.textContent = 'Password must be at least 4 characters.'; return; }
+      if (p1 !== p2) { registerError.textContent = 'Passwords do not match.'; return; }
+      if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { registerError.textContent = 'Invalid email.'; return; }
+      try {
+        const r = await fetch('api/auth.php?action=register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ username: u, password: p1, email: em }) });
+        const d = await r.json();
+        if (!r.ok) { registerError.textContent = (d && d.error === 'exists') ? 'Username already exists.' : 'Registration failed.'; return; }
+        localStorage.setItem(AUTH_KEY, '1');
+        localStorage.setItem(USER_KEY, u);
+        location.href = (u.trim().toLowerCase() === 'admin') ? 'admin.html' : 'show.html';
+      } catch (_) {
+        registerError.textContent = 'Network error.';
+      }
+    });
+
+    const navMusic = document.getElementById('navMusic');
+    async function discoverPlaylist(paths) {
+      const exts = /(\.mp3|\.wav|\.ogg|\.m4a)$/i;
+      const list = new Set();
+      for (const p of paths) {
+        try {
+          const res = await fetch(p);
+          const html = await res.text();
+          const rx = /href=\"([^\"]+?)\"/g; let m;
+          while ((m = rx.exec(html))) {
+            const href = m[1];
+            if (exts.test(href)) {
+              const url = new URL(href, res.url).pathname;
+              list.add(url);
+            }
+          }
+        } catch (_) { }
+      }
+      return Array.from(list);
+    }
+
+    (async function initAudio() {
+      if (!navMusic) return;
+      const MUSIC_STATE = 'art_music_state';
+      const audio = new Audio();
+      audio.preload = 'auto';
+      let playlist = ['music/song_with_morse.wav'];
+      try { const scanned = await discoverPlaylist(['/music/']); scanned.forEach(u => { if (!playlist.includes(u)) playlist.push(u); }); } catch (_) { }
+      let state = { playing: true, index: 0, pos: 0, savedAt: Date.now() };
+      try { state = Object.assign(state, JSON.parse(localStorage.getItem(MUSIC_STATE) || '{}')); } catch (e) { }
+      let index = Math.min(Math.max(state.index || 0, 0), Math.max(playlist.length - 1, 0));
+      function applyState() { localStorage.setItem(MUSIC_STATE, JSON.stringify({ playing: !audio.paused, index, pos: audio.currentTime || 0, savedAt: Date.now(), playlist })); }
+      function setSrc(i) { if (!playlist.length) return; index = (i + playlist.length) % playlist.length; audio.src = playlist[index]; }
+      setSrc(index);
+      audio.addEventListener('loadedmetadata', () => { try { if (state.pos) audio.currentTime = Math.min(state.pos, audio.duration || state.pos); } catch (_) { } });
+      audio.addEventListener('timeupdate', () => { applyState(); });
+      audio.addEventListener('ended', () => { setSrc(index + 1); audio.play().catch(() => { }); });
+      function updateUI() { if (audio.paused) navMusic.classList.remove('playing'); else navMusic.classList.add('playing'); }
+      navMusic.addEventListener('click', () => { if (audio.paused) { audio.play().then(() => { updateUI(); applyState(); }).catch(() => { }); } else { audio.pause(); updateUI(); applyState(); } });
+      if (state.playing) { audio.play().then(() => { updateUI(); }).catch(() => { updateUI(); }); } else { updateUI(); }
+      document.addEventListener('click', function one() { if (audio.paused && state.playing) { audio.play().then(() => { updateUI(); }).catch(() => { }); } document.removeEventListener('click', one); }, { once: true });
+      applyState();
+    })();
+  </script>
+</body>
+
+</html>

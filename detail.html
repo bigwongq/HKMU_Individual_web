@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Art Showcase — Detail</title>
+  <link rel="icon" type="image/jpeg" href="photo/f.jpg" />
+  <style>
+    :root {
+      --bg: #0f1116;
+      --panel: #1b1e24;
+      --border: #2a2f38;
+      --text: #e8eaee;
+      --muted: #a4a9b3;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, Arial;
+      background: url('photo/Sword_Art_Oline.jpg') center/cover no-repeat fixed;
+      color: var(--text);
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(27, 30, 36, .6);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .brand {
+      font-weight: 700;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .wrap {
+      width: min(1080px, 92vw);
+      margin: 24px auto;
+    }
+
+    .panel {
+      background: rgba(22, 24, 30, 0.42);
+      border: 1px solid rgba(255, 245, 235, 0.18);
+      border-radius: 16px;
+      padding: 22px;
+      backdrop-filter: blur(2px);
+    }
+
+    .panel+.panel {
+      margin-top: 24px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .title {
+      font-size: clamp(22px, 4vw, 34px);
+      color: #ffffff;
+    }
+
+    .meta {
+      color: rgba(255, 235, 210, 0.8);
+      font-size: 14px;
+    }
+
+    .image {
+      background: #111318;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      height: 340px;
+      position: relative;
+    }
+
+    .image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+    }
+
+    .desc {
+      color: rgba(255, 230, 200, 0.85);
+      font-size: 15px;
+    }
+
+    .btn {
+      background: rgba(40, 46, 58, 0.8);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn:hover {
+      background: rgba(52, 58, 72, 0.9);
+    }
+
+    .comment-form {
+      display: grid;
+      gap: 10px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .label {
+      color: rgba(255, 230, 200, 0.85);
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    textarea {
+      background: rgba(24, 28, 34, 0.65);
+      border: 1px solid rgba(255, 190, 140, 0.3);
+      color: #fdfdfd;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: rgba(255, 215, 185, 0.6);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .comments {
+      display: grid;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .comment {
+      background: rgba(22, 24, 30, 0.42);
+      border: 1px solid rgba(255, 245, 235, 0.18);
+      border-radius: 10px;
+      padding: 12px;
+      position: relative;
+      backdrop-filter: blur(2px);
+    }
+
+    .comment .who {
+      font-weight: 600;
+    }
+
+    .comment .when {
+      color: rgba(255, 235, 210, 0.8);
+      font-size: 12px;
+    }
+
+    .comment .text {
+      margin-top: 8px;
+    }
+
+    .head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .badge {
+      margin-left: 8px;
+      background: #2a2f38;
+      color: #a4a9b3;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px 6px;
+      font-size: 12px;
+    }
+
+    .retract {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    .img-del {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .img-back {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .confirm-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, .45);
+    }
+
+    .confirm-box {
+      background: #1b1e24;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      color: var(--text);
+      min-width: 240px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .nav-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+
+    .nav-music {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #222 url('photo/manbo.jpg') center/cover no-repeat;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      animation: spin 3s linear infinite;
+      animation-play-state: paused;
+    }
+
+    @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .nav-music.playing {
+      animation-play-state: running;
+    }
+
+    .spacer {
+      margin-left: auto;
+    }
+
+
+    .viewer {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .92);
+      display: grid;
+      place-items: center;
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+
+    .viewer.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .viewer img {
+      max-width: 96vw;
+      max-height: 96vh;
+      border-radius: 12px;
+    }
+
+    .empty {
+      color: var(--muted);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      padding: constant(safe-area-inset-top) constant(safe-area-inset-right) constant(safe-area-inset-bottom) constant(safe-area-inset-left);
+    }
+
+    @supports (height: 100dvh) {
+      body {
+        min-height: 100dvh;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav {
+        padding: 12px 16px;
+      }
+
+      .wrap {
+        width: 94vw;
+        margin: 16px auto;
+      }
+
+      .panel {
+        padding: 16px;
+        border-radius: 12px;
+      }
+
+      .title {
+        font-size: clamp(22px, 5vw, 32px);
+      }
+
+      .btn {
+        font-size: 16px;
+        padding: 12px 14px;
+      }
+
+      input[type="text"],
+      textarea {
+        font-size: 16px;
+        padding: 12px;
+      }
+
+      .image {
+        height: clamp(240px, 40vw, 360px);
+      }
+
+      .viewer img {
+        max-height: 96dvh;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .nav {
+        padding: 10px 12px;
+      }
+
+      .wrap {
+        width: 92vw;
+        margin: 12px auto;
+      }
+
+      .panel {
+        padding: 12px;
+        border-radius: 12px;
+      }
+
+      .title {
+        font-size: clamp(20px, 6vw, 28px);
+      }
+
+      .image {
+        aspect-ratio: 3 / 2;
+        height: auto;
+      }
+
+      .comment-form .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="nav">
+    <div class="row">
+      <a class="brand" href="show.html">Art Showcase</a>
+      <div class="nav-music" id="navMusic" title="Play/Pause"></div>
+      <div class="spacer"></div>
+      <div class="nav-avatar" id="navAvatar" data-flag="flag{7h3_qu1ck_br0wn_f0x_juMp5}"></div>
+      <a class="btn" href="show.html">Back to Gallery</a>
+      <button class="btn" id="logout">Log Out</button>
+    </div>
+  </div>
+  <main class="wrap">
+    <section class="panel grid" id="content">
+      <div class="title" id="title"></div>
+      <div class="meta" id="meta"></div>
+      <div class="image"><img id="image" alt="Artwork" /></div>
+      <div class="desc" id="desc"></div>
+    </section>
+
+    <section class="panel grid">
+      <div class="title">Comments</div>
+      <form id="commentForm" class="comment-form">
+        <div class="field">
+          <span class="label">Name</span>
+          <input type="text" id="cname" placeholder="Your name" disabled readonly />
+        </div>
+        <div class="field">
+          <span class="label">Message</span>
+          <textarea id="ctext" placeholder="Write your comment"></textarea>
+        </div>
+        <div class="actions" style="margin-top:14px;">
+          <button type="submit" class="btn">Post Comment</button>
+        </div>
+      </form>
+      <div id="comments" class="comments"></div>
+      <div id="empty" class="empty"></div>
+    </section>
+  </main>
+  <div id="viewer" class="viewer"><img id="viewerImg" alt="Artwork" /></div>
+  <script>
+    const AUTH_KEY = 'art_showcase_authed';
+    const USER_KEY = 'art_showcase_user';
+    const RETRACT_TTL = 2 * 24 * 60 * 60 * 1000;
+    let __vuln = false;
+    async function getMe() { try { const r = await fetch('api/auth.php?action=me', { credentials: 'include' }); const d = await r.json(); return d && d.user ? d.user : null; } catch (_) { return null; } }
+    async function getVuln() { try { const r = await fetch('api/auth.php?action=vuln', { credentials: 'include' }); const d = await r.json(); return !!(d && d.vuln); } catch (_) { return false; } }
+    (async () => { const me = await getMe(); if (!me || !me.username) { location.href = 'login.html'; } else { localStorage.setItem(AUTH_KEY, '1'); localStorage.setItem(USER_KEY, me.username); } })();
+
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+    let currentItem = null;
+    const titleEl = document.getElementById('title');
+    const metaEl = document.getElementById('meta');
+    const imageEl = document.getElementById('image');
+    const descEl = document.getElementById('desc');
+    const logout = document.getElementById('logout');
+    const navAvatar = document.getElementById('navAvatar');
+    const navMusic = document.getElementById('navMusic');
+    const viewer = document.getElementById('viewer');
+    const viewerImg = document.getElementById('viewerImg');
+    const cname = document.getElementById('cname');
+    const ctext = document.getElementById('ctext');
+    const commentForm = document.getElementById('commentForm');
+    const commentsEl = document.getElementById('comments');
+    const emptyEl = document.getElementById('empty');
+
+    async function fetchItems() { try { const r = await fetch('api/items.php?action=list', { credentials: 'include' }); const d = await r.json(); return d && d.items ? d.items : []; } catch (_) { return []; } }
+    async function fetchComments(id) { try { const r = await fetch('api/comments.php?action=list&item_id=' + encodeURIComponent(id), { credentials: 'include' }); if (!r.ok) throw new Error('http ' + r.status); const d = await r.json(); return d && d.comments ? d.comments : []; } catch (e) { try { emptyEl.textContent = 'Failed to load comments.'; } catch (_) { } return []; } }
+    async function addComment(id, text) { try { const r = await fetch('api/comments.php?action=add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ item_id: id, text }) }); return r.ok; } catch (_) { return false; } }
+    async function retractComment(cid) { try { const r = await fetch('api/comments.php?action=retract', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ id: cid }) }); return r.ok; } catch (_) { return false; } }
+    async function deleteItem(id) { try { const r = await fetch('api/items.php?action=delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ id }) }); return r.ok; } catch (_) { return false; } }
+    function fmt(ts) { try { return new Date(ts).toLocaleString(); } catch (e) { return ''; } }
+
+    (async function initContent() {
+      const items = await fetchItems();
+      const item = items.find(it => it.id === id);
+      currentItem = item;
+      if (!item) { document.getElementById('content').innerHTML = '<div class="empty">Artwork not found.</div>'; return; }
+      titleEl.textContent = item.title || 'Untitled';
+      const who = item.uploader || 'Unknown';
+      const when = item.uploaded_at ? fmt(item.uploaded_at) : '';
+      metaEl.textContent = `By ${who}${when ? ' · ' + when : ''}`;
+      imageEl.src = 'api/items.php?action=img&id=' + encodeURIComponent(item.id);
+      imageEl.alt = item.title || 'Artwork';
+      imageEl.addEventListener('click', () => { viewerImg.src = 'api/items.php?action=img&id=' + encodeURIComponent(item.id); viewer.classList.add('show'); document.body.style.overflow = 'hidden'; });
+      imageEl.addEventListener('error', () => { try { imageEl.src = item.src || imageEl.src; } catch (_) { } });
+      const me = (localStorage.getItem(USER_KEY) || '').trim().toLowerCase();
+      const owner = (item.uploader || '').trim().toLowerCase();
+      if (me === 'admin') { const back = document.createElement('button'); back.type = 'button'; back.className = 'img-back btn'; back.textContent = 'Back'; back.addEventListener('click', (e) => { e.stopPropagation(); location.href = 'admin.html'; }); imageEl.parentElement.appendChild(back); }
+      if (me && owner && me === owner) { const del = document.createElement('button'); del.type = 'button'; del.className = 'img-del btn'; del.textContent = 'Delete'; if (me === 'admin') { try { del.style.right = '76px'; } catch (_) { } } del.addEventListener('click', (e) => { e.stopPropagation(); const wrap = imageEl.parentElement; let overlay = wrap.querySelector('.confirm-overlay'); if (!overlay) { overlay = document.createElement('div'); overlay.className = 'confirm-overlay'; const box = document.createElement('div'); box.className = 'confirm-box'; const msg = document.createElement('div'); msg.textContent = 'Delete this artwork?'; const actions = document.createElement('div'); actions.className = 'confirm-actions'; const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'btn'; cancel.textContent = 'Cancel'; const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn'; ok.textContent = 'Delete'; actions.appendChild(cancel); actions.appendChild(ok); box.appendChild(msg); box.appendChild(actions); overlay.appendChild(box); wrap.appendChild(overlay); cancel.addEventListener('click', () => { overlay.style.display = 'none'; }); ok.addEventListener('click', () => { overlay.style.display = 'none'; location.href = 'show.html'; }); } overlay.style.display = 'flex'; }); imageEl.parentElement.appendChild(del); }
+      __vuln = await getVuln();
+      if (__vuln) { descEl.innerHTML = item.description || ''; } else { descEl.textContent = item.description || ''; }
+      cname.value = localStorage.getItem(USER_KEY) || ''; cname.disabled = true; cname.readOnly = true;
+      renderComments();
+    })();
+
+    const currentUser = localStorage.getItem(USER_KEY) || '';
+    function avatarColor(name) { const s = (name || '').toLowerCase(); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; h = h % 360; return `hsl(${h},70%,45%)`; }
+    if (currentUser) { navAvatar.textContent = currentUser.trim().charAt(0).toUpperCase(); navAvatar.style.background = avatarColor(currentUser); try { navAvatar.style.color = '#fff'; } catch (_) { } } else { navAvatar.style.display = 'none'; }
+
+    function avatarColor(name) {
+      const s = (name || '').toLowerCase();
+      let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      h = h % 360; return `hsl(${h},70%,45%)`;
+    }
+
+    async function renderComments() {
+      let arr = await fetchComments(id);
+      commentsEl.innerHTML = '';
+      emptyEl.textContent = '';
+      if (!arr.length) { emptyEl.textContent = 'No comments yet.'; return; }
+      arr.forEach(c => {
+        const el = document.createElement('div');
+        el.className = 'comment';
+        const head = document.createElement('div');
+        head.className = 'head';
+        const av = document.createElement('div');
+        av.className = 'avatar';
+        const initial = (c.name || 'A').trim().charAt(0).toUpperCase();
+        av.textContent = initial;
+        av.style.background = avatarColor(c.name);
+        const info = document.createElement('div');
+        const who = document.createElement('div');
+        who.className = 'who';
+        who.textContent = c.name || 'Anonymous';
+        if (currentItem && c.name && currentItem.uploader && c.name.trim().toLowerCase() === currentItem.uploader.trim().toLowerCase()) {
+          const badge = document.createElement('span');
+          badge.className = 'badge';
+          badge.textContent = 'Author';
+          who.appendChild(badge);
+        }
+        const when = document.createElement('div');
+        when.className = 'when';
+        when.textContent = fmt(c.at);
+        info.appendChild(who);
+        info.appendChild(when);
+        head.appendChild(av);
+        head.appendChild(info);
+        const text = document.createElement('div');
+        text.className = 'text';
+        if (__vuln) { text.innerHTML = c.retracted_at ? 'Retracted' : (c.text || ''); } else { text.textContent = c.retracted_at ? 'Retracted' : (c.text || ''); }
+        const canRetract = (localStorage.getItem(USER_KEY) || '') && !c.retracted_at && ((localStorage.getItem(USER_KEY) || '').trim().toLowerCase() === (c.name || '').trim().toLowerCase());
+        if (canRetract) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'retract btn';
+          btn.textContent = 'Retract';
+          btn.addEventListener('click', async () => { if (confirm('Retract this comment? It will be removed in 2 days.')) { const ok = await retractComment(c.id); if (ok) { renderComments(); } } });
+          el.appendChild(btn);
+        }
+        el.appendChild(head);
+        el.appendChild(text);
+        commentsEl.appendChild(el);
+      });
+    }
+
+    async function discoverPlaylist(paths) {
+      const exts = /(\.mp3|\.wav|\.ogg|\.m4a)$/i;
+      const list = new Set();
+      for (const p of paths) {
+        try {
+          const res = await fetch(p);
+          const html = await res.text();
+          const rx = /href=\"([^\"]+?)\"/g; let m;
+          while ((m = rx.exec(html))) {
+            const href = m[1];
+            if (exts.test(href)) {
+              const url = new URL(href, res.url).pathname;
+              list.add(url);
+            }
+          }
+        } catch (_) { }
+      }
+      return Array.from(list);
+    }
+
+    (async function initAudio() {
+      if (!navMusic) return;
+      const MUSIC_STATE = 'art_music_state';
+      const audio = new Audio();
+      audio.preload = 'auto';
+      let playlist = ['music/song_with_morse.wav'];
+      try { const scanned = await discoverPlaylist(['/music/']); scanned.forEach(u => { if (!playlist.includes(u)) playlist.push(u); }); } catch (e) { }
+      let state = { playing: true, index: 0, pos: 0, savedAt: Date.now() };
+      try { state = Object.assign(state, JSON.parse(localStorage.getItem(MUSIC_STATE) || '{}')); } catch (e) { }
+      let index = Math.min(Math.max(state.index || 0, 0), Math.max(playlist.length - 1, 0));
+      function applyState() { localStorage.setItem(MUSIC_STATE, JSON.stringify({ playing: !audio.paused, index, pos: audio.currentTime || 0, savedAt: Date.now(), playlist })); }
+      function setSrc(i) { if (!playlist.length) return; index = (i + playlist.length) % playlist.length; audio.src = playlist[index]; }
+      setSrc(index);
+      audio.addEventListener('loadedmetadata', () => { try { if (state.pos) audio.currentTime = Math.min(state.pos, audio.duration || state.pos); } catch (_) { } });
+      audio.addEventListener('timeupdate', () => { applyState(); });
+      audio.addEventListener('ended', () => { setSrc(index + 1); audio.play().catch(() => { }); });
+      function updateUI() { if (audio.paused) navMusic.classList.remove('playing'); else navMusic.classList.add('playing'); }
+      navMusic.addEventListener('click', () => { if (audio.paused) { audio.play().then(() => { updateUI(); applyState(); }).catch(() => { }); } else { audio.pause(); updateUI(); applyState(); } });
+      if (state.playing) { audio.play().then(() => { updateUI(); }).catch(() => { updateUI(); }); } else { updateUI(); }
+      document.addEventListener('click', function one() { if (audio.paused && state.playing) { audio.play().then(() => { updateUI(); }).catch(() => { }); } document.removeEventListener('click', one); }, { once: true });
+      applyState();
+    })();
+
+    function closeViewer() {
+      viewer.classList.remove('show');
+      document.body.style.overflow = '';
+      viewerImg.src = '';
+    }
+    viewer.addEventListener('click', e => { if (e.target === viewer) closeViewer(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeViewer(); });
+
+    commentForm.addEventListener('submit', async e => { e.preventDefault(); const text = ctext.value.trim(); if (!text) return; const ok = await addComment(id, text); if (ok) { ctext.value = ''; renderComments(); } else { try { emptyEl.textContent = 'Failed to post comment. Please login again.'; } catch (_) { } } });
+
+    logout.addEventListener('click', async () => { try { await fetch('api/auth.php?action=logout', { method: 'POST', credentials: 'include' }); } catch (_) { } localStorage.removeItem(AUTH_KEY); localStorage.removeItem(USER_KEY); location.href = 'login.html'; });
+  </script>
+</body>
+
+</html>
