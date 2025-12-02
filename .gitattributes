@@ -1,0 +1,2 @@
+ctfindividual filter=lfs diff=lfs merge=lfs -text
+ctfindividual/* filter=lfs diff=lfs merge=lfs -text
